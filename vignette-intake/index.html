@@ -56,9 +56,9 @@ textarea{min-height:88px;resize:vertical}
 .imp summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .imp textarea{min-height:160px;margin-top:8px}
 </style>
-<section class="imp"><div class="wrap"><details id="impBox"><summary>Paste an AI answer to fill the form</summary>
+<section class="imp"><div class="wrap"><details id="impBox"><summary>Upload or paste an AI answer to fill the form</summary>
 <p class="why" style="margin:4px 0 8px">Paste the whole answer the AI prompt produced. The form fills each section; review every field before you save. Fields you have already typed are replaced only where the answer has something.</p>
-<label for="impText">AI answer</label><textarea id="impText"></textarea>
+<label for="impFile">Upload the AI's document (Word, text or Markdown)</label><input type="file" id="impFile" accept=".docx,.txt,.md,.markdown,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:block;margin:6px 0 14px"><label for="impText">Or paste the AI answer</label><textarea id="impText"></textarea>
 <button type="button" class="add" id="impBtn">Fill the form from this answer</button></details></div></section>
 <main><div class="wrap" id="form"></div></main>
 <textarea id="aip" hidden>I am a physician educator preparing a teaching case vignette for medical students. An AI attending will tell the case aloud a piece at a time, ask one question after each piece, then give one what-if twist and three take-home points, in 5 to 10 minutes. The patient is invented. Help me draft the ten sections below. I will check every line before I use it.
@@ -137,8 +137,9 @@ Point 3:
 .send{padding:8px 0 40px}.send ol{padding-left:22px}.send li{margin:6px 0}
 </style>
 <section class="send"><div class="wrap"><h2 style="font-size:22px">When you are done</h2><ol>
-<li>Choose <b>Download my answers</b>. A file named for your patient is saved.</li>
-<li>Email that file to <b id="to"></b> with the subject <b>Vignette intake</b>. Add anything else in the email.</li>
+<li>Choose <b>Send it in</b>. Your answers are saved as a file named for your patient, and the MedSimAI submission form opens in a new tab.</li>
+<li>In that form, attach the file, add your name and email, and submit.</li>
+<li>If the form does not open, email the file to <b id="to"></b> with the subject <b>Vignette intake</b> instead.</li>
 <li>You will get a draft case file and a short review list back. Your answers stay in this browser if you need to change something.</li></ol></div></section>
 <style>
 footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0}
@@ -148,7 +149,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #status{color:var(--mute);font-size:15px;flex:1 1 220px}
 </style>
 <footer><div class="wrap">
-<button class="go" type="button" id="exp">Download my answers</button><button class="alt" type="button" id="copy">Copy as text</button><button class="alt" type="button" id="prt">Print or save as PDF</button>
+<button class="go" type="button" id="send">Send it in</button><button class="alt" type="button" id="exp">Download my answers</button><button class="alt" type="button" id="copy">Copy as text</button><button class="alt" type="button" id="prt">Print or save as PDF</button>
 <span id="status" role="status">Your answers stay in this browser as you type; nothing is sent until you email the file.</span>
 </div></footer>
 
@@ -252,6 +253,18 @@ function parseAI(txt){
  if(buf.chk.length)out.notes=(data.notes?data.notes+"\n":"")+"AI check list:\n"+buf.chk.join("\n");
  return {out,cnt};
 }
+document.getElementById("impFile").addEventListener("change",async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{let txt="";
+  if(/\.docx$/i.test(f.name)){
+   if(!window.mammoth){await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)})}
+   txt=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value||"";
+  }else if(/\.(txt|md|markdown)$/i.test(f.name)||/^text\//.test(f.type)){txt=await f.text()}
+  else{status("That file type can't be read here. Use a Word (.docx), text or Markdown file, or paste the answer.");e.target.value="";return}
+  document.getElementById("impText").value=txt;e.target.value="";
+  document.getElementById("impBtn").click();
+ }catch(err){status("That file couldn't be read. Try saving it as .docx or .txt, or paste the answer.")}
+});
 document.getElementById("impBtn").addEventListener("click",()=>{
  const {out,cnt}=parseAI(document.getElementById("impText").value||"");
  const n=Object.keys(out).filter(k=>out[k]).length;
@@ -269,7 +282,16 @@ document.getElementById("exp").addEventListener("click",()=>{
  if(miss.length){status("Before downloading, add: "+miss.join(", ")+".");return}
  const name=((r.who.called||"case").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"case")+"_vignette_intake_v"+INTAKE_VERSION+".json";
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
- status("Downloaded "+name+". Email it to "+TO+" with the subject Vignette intake.");
+ status("Downloaded "+name+". Attach it in the submission form, or email it to "+TO+" with the subject Vignette intake.");
+ return true;
+});
+const FORM_URL="https://app.notion.com/p/433c24fa4b3081868e55c3342086e050?pvs=106";
+document.getElementById("send").addEventListener("click",()=>{
+ const before=document.getElementById("status").textContent;
+ document.getElementById("exp").click();
+ if(/^Before downloading/.test(document.getElementById("status").textContent))return;
+ window.open(FORM_URL,"_blank","noopener");
+ status("Your file is downloaded. Attach it in the form that just opened, then submit. If no form opened, email the file to "+TO+".");
 });
 function title(){return (data.called||"Untitled case")+(data.attending?" · "+data.attending.split(",")[0]:"")}
 document.getElementById("newBtn").addEventListener("click",()=>{caseId=null;data={};rep={};cstate="draft";render();local();status("New case started.")});
