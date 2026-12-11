@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case vignette intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1322);--ink:light-dark(#101317,#eef1f7);--mute:light-dark(#5b6370,#a9b1c0);--red:light-dark(#2d4dab,#8fa8ec);--band:light-dark(#0b1d60,#0b1d60);--soft:light-dark(#eaf3ff,#161d33);--line:light-dark(#e2e6ed,#2a334d);--field:light-dark(#fff,#121a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:34px 0 30px}
+header h1{font-size:clamp(32px,5vw,46px)}
+header p{margin:10px 0 0;max-width:62ch;color:#c9d6f0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.bar select{min-height:44px;border-radius:6px;border:0;padding:0 10px;background:#fff;color:#101317;max-width:100%}
+.bar button{min-height:44px;border-radius:6px;border:1px solid #c9d6f0;background:transparent;color:#fff;padding:0 14px;cursor:pointer}
+</style>
+<header><div class="wrap">
+<h1>Case vignette intake</h1>
+<p>Answer in your own words; short is fine. Each prompt shows an example from the Walt Kessling vignette. When you finish, download your answers and email the file. A draft case file is written from it for you to review: you check the facts and a few decisions, not the format.</p>
+<div class="bar"><button type="button" id="newBtn">Start a new case</button><button type="button" id="aiBtn">Copy AI prompt</button></div>
+<p style="font-size:15px;margin-top:10px">Prefer to start with AI? Copy the prompt, add your case in an AI chat, then paste each answer into the matching section below. In our tests, Doximity Ask (set to High) and Claude gave the closest drafts. Use an institution-approved tool, and check every line against your source.</p>
+</div></header>
+
+<style>
+main{padding:26px 0 40px}
+.sec{border-top:1px solid var(--line);padding:24px 0}
+.sec:first-child{border-top:0;padding-top:4px}
+.num{color:var(--red);font:600 15px "Libre Franklin",sans-serif;margin-bottom:4px}
+.sec h2{font-size:22px}
+.why{color:var(--mute);margin:6px 0 12px;max-width:68ch}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:10px 12px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+.ex{background:var(--soft);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:15px;color:var(--mute)}
+.ex b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 16px}
+.item{border-left:3px solid var(--line);padding:2px 0 6px 14px;margin:14px 0}
+.item h3{margin:0;font-size:16px;color:var(--red)}
+.add{min-height:44px;border:1px dashed var(--red);background:transparent;color:var(--red);border-radius:6px;padding:0 14px;margin-top:8px;cursor:pointer}
+</style>
+<style>
+.imp{background:var(--soft);border-bottom:1px solid var(--line);padding:18px 0}
+.imp summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.imp textarea{min-height:160px;margin-top:8px}
+</style>
+<section class="imp"><div class="wrap"><details id="impBox"><summary>Paste an AI answer to fill the form</summary>
+<p class="why" style="margin:4px 0 8px">Paste the whole answer the AI prompt produced. The form fills each section; review every field before you save. Fields you have already typed are replaced only where the answer has something.</p>
+<label for="impText">AI answer</label><textarea id="impText"></textarea>
+<button type="button" class="add" id="impBtn">Fill the form from this answer</button></details></div></section>
+<main><div class="wrap" id="form"></div></main>
+<textarea id="aip" hidden>I am a physician educator preparing a teaching case vignette for medical students. An AI attending will tell the case aloud a piece at a time, ask one question after each piece, then give one what-if twist and three take-home points, in 5 to 10 minutes. The patient is invented. Help me draft the ten sections below. I will check every line before I use it.
+
+My case: [Paste or describe the case: the patient, the setting, what happens, the key findings and results with values, the diagnosis, and what you want students to learn. If you have a written case, case design note or faculty form, paste it here.]
+
+Rules:
+1. Use only facts from my case. Where it does not settle something, write &quot;not given&quot;, or offer OPTION A and OPTION B. Do not add rare or dramatic details.
+2. Plain clinical language, as an attending explains a case to a colleague. No dialogue, no quoted lines, no scripts.
+3. Exact values with units. Keep every fact consistent with the rest of the case and the timeline.
+4. The opening gives facts only, never what they mean, with at most three numbers, counting the age. It holds only what step 1 needs; do not repeat it in step 1.
+5. The finding a weaker student misses is never in the opening or in a step&#x27;s This piece tells; the student has to ask for it.
+6. Questions are open: ask the student to sum up, explain or decide. Never put the answer, a diagnosis or the finding to use inside a question.
+7. Each what-if twist changes one fact so a decision changes, stands on its own, and tests the case&#x27;s own learning goal, not a new topic. A twist may not test a cause, danger or finding that any step&#x27;s question or finished answer already covers; if a step asks about dangerous causes, the twists must change something else.
+8. Take-home points are transferable: when you see this, think or do this, and sometimes why. Never about this patient. One short sentence each.
+9. Name the guideline or review a management point follows. Give a PMID, DOI or link only if you can point to the real source; never invent a citation.
+10. At least two unsafe plans.
+11. No real patient information.
+
+How to lay out the answer (so I can read it quickly and paste it into the form):
+- Use the ten numbered headings below, exactly, in order, as bold headings.
+- Under each heading, one short labeled line per field, label in bold, for example: **Attending:** Dr. Ames, an emergency medicine attending.
+- Where a section asks for several items, number them (Step 1, Step 2; Twist 1, Twist 2; Point 1, Point 2), each on its own line with its labeled parts beneath it.
+- Use only the fields shown. The one optional field is **This piece tells:** under a step, for the facts the attending gives before that step&#x27;s question.
+- Keep each answer to one or two sentences. No tables, no extra commentary, no introduction or summary.
+- End with a section headed **For me to check**: a numbered list of every fact, value or guideline you are less than sure of, every line you wrote from general knowledge rather than from my case, and every place you chose between options.
+
+**1. Who and where**
+**Attending:** (name, then role and service)
+**Learner level:**
+**Setting and time of day:**
+**What the attending calls the patient:**
+**Patient&#x27;s pronouns:**
+
+**2. The clinical source**
+**Document:** (the case document every fact comes from; &quot;this chat&quot; if none)
+
+**3. How the case opens**
+**Opening:** (two to four spoken sentences the attending says before the first question)
+
+**4. What the student should reason through** (three or four steps, in order)
+Step 1
+**This piece tells:** (optional: the facts the attending gives before this question)
+**Question:**
+**A finished answer contains:**
+(Step 2, Step 3, Step 4 the same way)
+
+**5. The finding a weaker student misses**
+**Finding:** (the one fact that changes the case if nobody asks for it)
+
+**6. What-if twists** (two or three)
+Twist 1
+**What changes:**
+**A good answer:**
+(Twist 2, Twist 3 the same way)
+
+**7. Take-home points** (three)
+Point 1: 
+Point 2: 
+Point 3: 
+
+**8. Unsafe plans**
+1. **Plan:** ... **Reason:** ...
+
+**9. Questions students will ask**
+1. **Question:** ... **Answer:** ... (include the how and why that the case&#x27;s findings invite, and the next test or treatment a student will name)
+
+**10. Not quizzed**
+**Never asked for:** (doses, cutoffs, scores and the like)
+
+**For me to check**
+1.
+</textarea>
+
+<style>
+.send{padding:8px 0 40px}.send ol{padding-left:22px}.send li{margin:6px 0}
+</style>
+<section class="send"><div class="wrap"><h2 style="font-size:22px">When you are done</h2><ol>
+<li>Choose <b>Download my answers</b>. A file named for your patient is saved.</li>
+<li>Email that file to <b id="to"></b> with the subject <b>Vignette intake</b>. Add anything else in the email.</li>
+<li>You will get a draft case file and a short review list back. Your answers stay in this browser if you need to change something.</li></ol></div></section>
+<style>
+footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{min-height:44px;border-radius:6px;border:0;background:var(--red);color:#fff;padding:0 18px;font-weight:600;cursor:pointer}
+.alt{min-height:44px;border-radius:6px;border:1px solid var(--line);background:transparent;padding:0 14px;cursor:pointer}
+#status{color:var(--mute);font-size:15px;flex:1 1 220px}
+</style>
+<footer><div class="wrap">
+<button class="go" type="button" id="exp">Download my answers</button><button class="alt" type="button" id="copy">Copy as text</button><button class="alt" type="button" id="prt">Print or save as PDF</button>
+<span id="status" role="status">Your answers stay in this browser as you type; nothing is sent until you email the file.</span>
+</div></footer>
+
+<style>#printOut{display:none}@media print{body>*{display:none!important}body>#printOut{display:block!important;white-space:pre-wrap;font:11pt/1.45 Georgia,serif;color:#000}@page{margin:2cm}}</style>
+<div id="printOut"></div>
+<script>
+{
+const S=[
+{k:"who",t:"Who and where",w:"The attending who tells the case, the learner, and the setting.",f:[
+ ["attending","Attending: name, then role and service","Dr. Ames, an emergency medicine attending"],
+ ["learner","Learner level","First-year physician assistant student"],
+ ["setting","Setting and time of day","The emergency department, in the evening"],
+ ["called","What the attending calls the patient","Mr. Kessling"],
+ ["pronouns","Patient's pronouns","he, him"]],grid:1},
+{k:"source",t:"The clinical source",w:"The one document every fact comes from, such as the case design note or faculty form. Nothing outside it can be said, so name it exactly.",f:[
+ ["source","Document name or link","walt_kessling_case_design_notes_v1.md (AI-SP Cases, Walt_Kessling)"]]},
+{k:"open",t:"How the case opens",w:"What the attending tells before the first question: two to four spoken sentences, facts only, no more than two or three numbers. Everything else waits until the student asks.",f:[
+ ["opening","The opening","Walt Kessling is 52 and has high blood pressure. He came to the emergency department this evening with pain in his upper right abdomen that started suddenly about three hours ago and has not gone away."]],ta:1},
+{k:"steps",t:"What the student should reason through",w:"Three or four questions, in order. For each, what a finished answer contains, in any words. These become the pieces of the case.",rep:{n:4,min:3,label:"Step",f:[
+ ["tells","This piece tells (optional)","Nothing new: the student sums up what they have heard so far"],
+ ["q","Question","What is most likely going on, and why"],
+ ["good","What a finished answer contains","Gallstones or biliary colic, with two findings from his history, such as pain after a large meal or the earlier episodes"]]}},
+{k:"miss",t:"The finding a weaker student misses",w:"The one thing that changes the case if nobody asks. If the student does not ask, the attending draws it out with one question.",f:[
+ ["miss","Finding","Several similar episodes over the past year, after big meals, that settled on their own"]],ta:1},
+{k:"twists",t:"What-if twists",w:"Two or three, each changing one fact so a decision changes. The attending uses one per run, the first the student has not already covered.",rep:{n:3,min:2,label:"Twist",f:[
+ ["twist","What changes","The pain has gone on for eight hours without settling, and he feels feverish"],
+ ["good","What a good answer does","Names an inflamed gallbladder and makes the plan more urgent: exam, blood tests, ultrasound tonight"]]}},
+{k:"pearls",t:"Take-home points",w:"Three, each one you could use with another patient: when you see this, think or do this, and sometimes why. Never about this patient.",rep:{n:3,min:3,label:"Point",f:[
+ ["pearl","Take-home point","When a pain keeps coming back, ask about earlier episodes, what sets them off and how they end"]]}},
+{k:"unsafe",t:"Unsafe plans",w:"Plans the attending must correct, each with a one-line reason.",f:[
+ ["unsafe","Plan and reason","Calling it indigestion and sending him home: new severe abdominal pain needs a dangerous cause excluded first"]],ta:1},
+{k:"sq",t:"Questions students will ask",w:"Likely questions with a one- or two-sentence answer, including the how and why that a finding invites. Anything left out is answered with 'I'd look that up'.",f:[
+ ["sq","Questions and answers","Why is it called colic if it is steady? The name is old; gallbladder pain is usually steady."]],ta:1},
+{k:"nq",t:"Not quizzed",w:"What the attending never asks for.",f:[
+ ["nq","Not quizzed","Test cutoffs, doses, surgical timing"]],ta:1},
+{k:"author",t:"About you",w:"So the draft comes back to the right person.",f:[
+ ["name","Your name",""],["contact","Email or how to reach you",""],["notes","Anything else",""]],grid:1}
+];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data={},rep={},caseId=null,db=null,uid=null,mine=[],cstate="draft";
+const field=(id,lab,ex,ta)=>`<label for="${id}">${esc(lab)}</label>`+(ta?`<textarea id="${id}" data-k="${id}"></textarea>`:`<input type="text" id="${id}" data-k="${id}">`)+(ex?`<div class="ex"><b>Example:</b> ${esc(ex)}</div>`:"");
+function render(){
+ document.getElementById("form").innerHTML=S.map((s,i)=>{
+  let body;
+  if(s.rep){const n=Math.max(rep[s.k]||s.rep.n,s.rep.min);rep[s.k]=n;
+   body=Array.from({length:n},(_,j)=>`<div class="item"><h3>${s.rep.label} ${j+1}</h3>`+s.rep.f.map(([k,l,e])=>field(`${s.k}_${j}_${k}`,l,j==0?e:"",1)).join("")+`</div>`).join("")+(n<5?`<button type="button" class="add" data-add="${s.k}">Add a ${s.rep.label.toLowerCase()}</button>`:"");}
+  else body=`<div class="${s.grid?"grid":""}">`+s.f.map(([k,l,e])=>`<div>${field(k,l,e,s.ta)}</div>`).join("")+`</div>`;
+  return `<section class="sec"><div class="num">${i+1} of ${S.length}</div><h2>${esc(s.t)}</h2><p class="why">${esc(s.w)}</p>${body}</section>`;}).join("");
+ document.querySelectorAll("[data-k]").forEach(el=>{el.value=data[el.dataset.k]||""});
+}
+function local(){try{localStorage.setItem("vig-intake-draft",JSON.stringify({data,rep,caseId,cstate}))}catch(e){}}
+document.getElementById("form").addEventListener("input",e=>{const k=e.target.dataset.k;if(k){data[k]=e.target.value;if(cstate==="ready")cstate="draft";local();status("Not saved yet. Kept in this browser.")}});
+document.getElementById("form").addEventListener("click",e=>{const a=e.target.dataset.add;if(a){rep[a]=(rep[a]||3)+1;render();local()}});
+const status=t=>document.getElementById("status").textContent=t;
+function asText(){
+ return S.map((s,i)=>{let out=`${i+1}. ${s.t.toUpperCase()}\n`;
+  if(s.rep){for(let j=0;j<rep[s.k];j++){const v=s.rep.f.map(([k,l])=>`  ${l}: ${data[`${s.k}_${j}_${k}`]||""}`).join("\n");out+=`${s.rep.label} ${j+1}\n${v}\n`}}
+  else out+=s.f.map(([k,l])=>`${l}: ${data[k]||""}`).join("\n")+"\n";
+  return out}).join("\n");
+}
+document.getElementById("aiBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("aip").value);status("AI prompt copied. Paste it into an AI chat and add your case.")}catch(e){status("Copy was blocked here. Ask Claude for the vignette intake AI prompt.")}});
+document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(asText());status("Copied. Paste it into a chat with Claude or an email.")}catch(e){status("Copy was blocked here. Select the text in the fields instead.")}});
+const INTAKE_VERSION="1.0";const TO="mnh9003@med.cornell.edu";document.getElementById("to").textContent=TO;
+function record(){
+ const g=k=>(data[k]||"").trim();
+ const list=(k,keys)=>Array.from({length:rep[k]||0},(_,j)=>Object.fromEntries(keys.map(([a,b])=>[b,g(`${k}_${j}_${a}`)]))).filter(o=>Object.values(o).some(v=>v));
+ return {schema:"medsimai.vignette_intake",intake_version:INTAKE_VERSION,channel:"github",status:"ready",case_id:caseId||("g"+Date.now().toString(36)),saved:new Date().toISOString(),
+  who:{attending:g("attending"),learner:g("learner"),setting:g("setting"),called:g("called"),pronouns:g("pronouns")},
+  source:g("source"),opening:g("opening"),
+  steps:list("steps",[["tells","tells"],["q","question"],["good","finished_answer"]]),
+  missed_finding:g("miss"),
+  twists:list("twists",[["twist","what_changes"],["good","good_answer"]]),
+  pearls:list("pearls",[["pearl","point"]]).map(o=>o.point),
+  unsafe_plans:g("unsafe"),student_questions:g("sq"),not_quizzed:g("nq"),
+  author:{name:g("name"),contact:g("contact"),notes:g("notes")}};
+}
+function parseAI(txt){
+ const clean=s=>s.replace(/\*\*/g,"").replace(/^\s*[-•]\s*/,"").trim();
+ const lines=txt.replace(/\r/g,"").split("\n");
+ const out={},cnt={steps:0,twists:0,pearls:0};let sec=0,item=-1,buf={8:[],9:[],chk:[]},inChk=false;
+ const lab=[["what the attending calls","called"],["attending","attending"],["learner level","learner"],["setting","setting"],["pronoun","pronouns"],["document","source"],["opening","opening"],["finding","miss"],["never asked","nq"]];
+ for(const raw of lines){const l=clean(raw);if(!l)continue;
+  const h=l.match(/^(\d{1,2})\.\s+(who and where|the clinical source|how the case opens|what the student|the finding a weaker|what-if twists|take-home points|unsafe plans|questions students|not quizzed)/i);
+  if(h){sec=+h[1];item=-1;inChk=false;continue}
+  if(/^for me to check/i.test(l)){inChk=true;sec=0;continue}
+  if(inChk){buf.chk.push(l);continue}
+  if(sec===8){buf[8].push(l);continue}
+  if(sec===9){buf[9].push(l);continue}
+  const st=l.match(/^(step|twist)\s+(\d)\b/i);
+  if(st&&(sec===4||sec===6)){item=+st[2]-1;const k=sec===4?"steps":"twists";cnt[k]=Math.max(cnt[k],item+1);continue}
+  const pt=l.match(/^point\s+(\d)\s*:?\s*(.*)$/i);
+  if(pt&&sec===7){const j=+pt[1]-1;out[`pearls_${j}_pearl`]=pt[2];cnt.pearls=Math.max(cnt.pearls,j+1);continue}
+  const m=l.match(/^([^:]{2,60}):\s*(.*)$/);if(!m)continue;
+  const L=m[1].toLowerCase(),v=m[2];
+  if(sec===4&&item>=0){const f=L.includes("tells")?"tells":L.startsWith("question")?"q":L.includes("finished")?"good":null;if(f)out[`steps_${item}_${f}`]=v;continue}
+  if(sec===6&&item>=0){const f=L.includes("changes")?"twist":L.includes("good answer")?"good":null;if(f)out[`twists_${item}_${f}`]=v;continue}
+  for(const [a,b] of lab){if(L.includes(a)){out[b]=v;break}}
+ }
+ if(buf[8].length)out.unsafe=buf[8].join("\n");
+ if(buf[9].length)out.sq=buf[9].join("\n");
+ if(buf.chk.length)out.notes=(data.notes?data.notes+"\n":"")+"AI check list:\n"+buf.chk.join("\n");
+ return {out,cnt};
+}
+document.getElementById("impBtn").addEventListener("click",()=>{
+ const {out,cnt}=parseAI(document.getElementById("impText").value||"");
+ const n=Object.keys(out).filter(k=>out[k]).length;
+ if(!n){status("Nothing recognized. Paste the AI's full answer, with its numbered headings.");return}
+ for(const k of ["steps","twists","pearls"])if(cnt[k])rep[k]=Math.max(rep[k]||0,cnt[k]);
+ for(const [k,v] of Object.entries(out))if(v)data[k]=v;
+ render();local();document.getElementById("impBox").open=false;
+ status(n+" fields filled from the AI answer. Review each one, then Save.");
+});
+document.getElementById("exp").addEventListener("click",()=>{
+ const r=record(),miss=[];
+ if(!r.who.attending)miss.push("the attending");if(!r.source)miss.push("the clinical source");if(!r.opening)miss.push("the opening");
+ if(r.steps.filter(s=>s.question).length<3)miss.push("three steps");if(!r.missed_finding)miss.push("the missed finding");
+ if(r.twists.filter(t=>t.what_changes).length<2)miss.push("two twists");if(r.pearls.length<3)miss.push("three take-home points");if(!r.author.name)miss.push("your name");
+ if(miss.length){status("Before downloading, add: "+miss.join(", ")+".");return}
+ const name=((r.who.called||"case").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"case")+"_vignette_intake_v"+INTAKE_VERSION+".json";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+ status("Downloaded "+name+". Email it to "+TO+" with the subject Vignette intake.");
+});
+function title(){return (data.called||"Untitled case")+(data.attending?" · "+data.attending.split(",")[0]:"")}
+document.getElementById("newBtn").addEventListener("click",()=>{caseId=null;data={};rep={};cstate="draft";render();local();status("New case started.")});
+try{const d=JSON.parse(localStorage.getItem("vig-intake-draft")||"null");if(d){data=d.data||{};rep=d.rep||{};caseId=d.caseId||null;cstate=d.cstate||"draft"}}catch(e){}
+render();
+function fillPrint(){document.getElementById("printOut").textContent="Case vignette intake\n"+new Date().toLocaleDateString()+"\n\n"+asText();}
+window.addEventListener("beforeprint",fillPrint);
+document.getElementById("prt").addEventListener("click",()=>{fillPrint();status("In the print window, choose Save as PDF to keep a copy. Email the downloaded file, not the PDF.");window.print();});
+}
+</script>
+</body>
+</html>
